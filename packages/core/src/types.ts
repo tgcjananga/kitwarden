@@ -11,6 +11,8 @@ export type ScopeKind =
   | 'plugin' // provided by an installed plugin, read-only
   | 'synced'; // synced from a cloud account, read-only
 
+export type Platform = 'linux' | 'darwin' | 'win32';
+
 /**
  * A path template. Supported placeholders:
  * - `{home}`    the user's home directory
@@ -18,14 +20,29 @@ export type ScopeKind =
  */
 export type PathTemplate = string;
 
+/** A template that differs per operating system. */
+export type PlatformPaths = Partial<Record<Platform, PathTemplate>>;
+
 export interface ScopeDefinition {
   kind: ScopeKind;
   /** Human-readable label shown in the UI. */
   label: string;
-  /** Directory that contains one sub-folder per skill. */
-  root: PathTemplate;
+  /** Directory that contains the skills. */
+  root: PathTemplate | PlatformPaths;
   /** Whether kitwarden may write into this scope. */
   writable: boolean;
+  /**
+   * - `flat` (default): `<root>/<skill>/SKILL.md`
+   * - `bucketed`: `<root>/<bucket>/<skill>/SKILL.md` (e.g. synced account skills)
+   */
+  layout?: 'flat' | 'bucketed';
+  /**
+   * Also look in the same relative location in every parent directory up to the
+   * git root (closest directory first). Only meaningful for `{project}` roots.
+   */
+  walkUpToGitRoot?: boolean;
+  /** Folder names to skip in this scope (case-insensitive). Dot-folders are always skipped. */
+  exclude?: readonly string[];
 }
 
 export interface AgentAdapter {
@@ -37,4 +54,9 @@ export interface AgentAdapter {
    * same name, the scope listed first wins.
    */
   scopes: readonly ScopeDefinition[];
+  /**
+   * Settings files that may hold per-skill overrides, lowest precedence first.
+   * Later files override earlier ones.
+   */
+  settingsFiles?: readonly PathTemplate[];
 }

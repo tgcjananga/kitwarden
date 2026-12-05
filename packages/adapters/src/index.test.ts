@@ -13,8 +13,9 @@ describe('adapters', () => {
     }
   });
 
-  it('rank personal above project for Claude Code', () => {
+  it('rank managed > personal > project for Claude Code', () => {
     const kinds = getAdapter('claude-code')?.scopes.map((s) => s.kind) ?? [];
+    expect(kinds.indexOf('managed')).toBeLessThan(kinds.indexOf('personal'));
     expect(kinds.indexOf('personal')).toBeLessThan(kinds.indexOf('project'));
   });
 });
