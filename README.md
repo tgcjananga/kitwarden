@@ -16,17 +16,19 @@ Claude Code comes first. Support for other agents that use the open [Agent Skill
 ## Usage
 
 ```sh
+npx kitwarden                   # open the web UI for the current project
 npx kitwarden list              # skills that load here: active, shadowed, off, invalid
 npx kitwarden validate          # check every skill Claude Code would load (exit 1 on errors)
 npx kitwarden validate <path>   # check one skill folder, or all skills in a folder (CI-friendly)
 npx kitwarden scopes            # where skills are loaded from, in precedence order
 ```
 
-Add `--json` for machine-readable output, `--project <dir>` to inspect another
-project, and `--strict` to `validate` to also fail on warnings and show
-portability notes (claude.ai, the Claude API, the open standard).
+Options: `--project <dir>` to inspect another project, `--json` for
+machine-readable output, `--strict` to make `validate` also fail on warnings,
+`--port <n>` and `--no-open` for the web UI.
 
-Coming next: `npx kitwarden` with no command opens a web UI.
+The web UI runs only on `127.0.0.1`, needs a one-time token from the printed
+link, and updates live when skill files change. It is read-only for now.
 
 Not covered yet: plugin skills, bundled skills, nested `.claude/skills` in
 subdirectories, `--add-dir` directories and legacy `.claude/commands/`.
@@ -38,7 +40,7 @@ Requires Node.js 22.18+ and pnpm (enable it with `corepack enable pnpm`).
 ```sh
 pnpm install
 pnpm check                      # lint, format, typecheck, test, build
-pnpm --filter kitwarden dev scopes   # run the CLI from source
+pnpm build && node apps/cli/dist/cli.mjs   # build and open the web UI
 ```
 
 Repository layout:
@@ -50,7 +52,7 @@ Repository layout:
 | `packages/core-node` | Node file system adapter                                        |
 | `packages/adapters`  | Per-agent definitions (Claude Code first)                       |
 | `packages/api`       | `HostClient` contract shared by every host                      |
-| `packages/ui`        | React UI (coming in MVP 0.1)                                    |
+| `packages/ui`        | React UI shared by every host                                   |
 | `fixtures`           | Sanitized example config trees for tests                        |
 | `docs`               | Architecture decision records                                   |
 

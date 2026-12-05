@@ -1,0 +1,17 @@
+@import 'tailwindcss';
+
+/* Components live in the shared UI package, outside this Vite root. */
+@source '../../../packages/ui/src';
+
+:root {
+  color-scheme: light dark;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+}
