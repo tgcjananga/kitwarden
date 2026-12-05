@@ -10,6 +10,14 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@kitwarden/api": "workspace:*"
+    "@kitwarden/api": "workspace:*",
+    "@kitwarden/core": "workspace:*",
+    "lucide-react": "~1.87.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0"
   }
 }
