@@ -42,7 +42,7 @@ Repository layout:
 | `packages/api`       | `HostClient` contract shared by every host                      |
 | `packages/ui`        | React UI (coming in MVP 0.1)                                    |
 | `fixtures`           | Sanitized example config trees for tests                        |
-| `docs/adr`           | Architecture decision records                                   |
+| `docs`           | Architecture decision records                                   |
 
 ## License
 
