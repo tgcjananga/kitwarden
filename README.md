@@ -21,6 +21,29 @@ npx kitwarden list       # print skills that load here
 npx kitwarden validate   # check SKILL.md files (CI-friendly)
 ```
 
+## Development
+
+Requires Node.js 22.18+ and pnpm (enable it with `corepack enable pnpm`).
+
+```sh
+pnpm install
+pnpm check                      # lint, format, typecheck, test, build
+pnpm --filter kitwarden dev scopes   # run the CLI from source
+```
+
+Repository layout:
+
+| Path                 | What it is                                                      |
+| -------------------- | --------------------------------------------------------------- |
+| `apps/cli`           | The published `kitwarden` package (CLI, later the local server) |
+| `packages/core`      | Host-agnostic logic: parsing, resolution, lint rules            |
+| `packages/core-node` | Node file system adapter                                        |
+| `packages/adapters`  | Per-agent definitions (Claude Code first)                       |
+| `packages/api`       | `HostClient` contract shared by every host                      |
+| `packages/ui`        | React UI (coming in MVP 0.1)                                    |
+| `fixtures`           | Sanitized example config trees for tests                        |
+| `docs/adr`           | Architecture decision records                                   |
+
 ## License
 
 [Apache-2.0](LICENSE)

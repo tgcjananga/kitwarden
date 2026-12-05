@@ -1,6 +1,6 @@
 # Security Policy
 
-agent-manager reads and writes agent configuration on your machine and installs third-party skills, so security reports are taken seriously.
+kitwarden reads and writes agent configuration on your machine and installs third-party skills, so security reports are taken seriously.
 
 ## Reporting a vulnerability
 
@@ -8,6 +8,7 @@ Please **do not open a public issue**. Report privately through GitHub's
 **Security → Report a vulnerability** (private vulnerability reporting) on this repository.
 
 Include:
+
 - what you found and where (file, route, command)
 - steps to reproduce
 - the impact you expect
