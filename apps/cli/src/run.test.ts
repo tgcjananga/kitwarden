@@ -25,10 +25,31 @@ function makeContext(overrides: Partial<RunContext> = {}) {
 }
 
 describe('kitwarden CLI', () => {
-  it('prints help with no arguments', async () => {
+  it('prints help', async () => {
     const { ctx, text } = makeContext();
-    expect(await run([], ctx)).toBe(0);
+    expect(await run(['--help'], ctx)).toBe(0);
     expect(text()).toContain('Usage:');
+  });
+
+  it('starts the web UI with no command', async () => {
+    let received: Parameters<NonNullable<RunContext['startUi']>>[0] | undefined;
+    const { ctx } = makeContext({
+      startUi: async (options) => {
+        received = options;
+        return 0;
+      },
+    });
+    expect(await run(['--port', '5000', '--no-open'], ctx)).toBe(0);
+    expect(received).toMatchObject({ port: 5000, open: false });
+    expect((await received!.inspect()).skills.length).toBe(12);
+    const watched = (await received!.watch()).map((w) => w.path);
+    expect(watched).toContain(`${BASIC}home/.claude/skills`);
+  });
+
+  it('rejects an invalid port', async () => {
+    const { ctx, err } = makeContext({ startUi: async () => 0 });
+    expect(await run(['--port', 'abc'], ctx)).toBe(2);
+    expect(err[0]).toContain('Invalid --port');
   });
 
   it('prints the version', async () => {

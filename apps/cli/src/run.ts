@@ -22,12 +22,28 @@ export interface RunContext {
   platform: Platform;
   out: (line: string) => void;
   err: (line: string) => void;
+  /** Starts the web UI server; provided by the real CLI entry point. */
+  startUi?: (options: UiOptions) => Promise<number>;
+}
+
+export interface UiOptions {
+  port: number;
+  open: boolean;
+  inspect: () => Promise<Inspection>;
+  /** Directories that hold skills or settings, to watch for changes. */
+  watch: () => Promise<WatchTarget[]>;
+}
+
+export interface WatchTarget {
+  path: string;
+  recursive: boolean;
 }
 
 const HELP = `kitwarden ${pkg.version}
 See which agent skills load in your project, and why.
 
 Usage:
+  kitwarden          [--project <dir>] [--port <n>] [--no-open]   Open the web UI
   kitwarden list     [--project <dir>] [--json]   Skills that load here, and which are hidden
   kitwarden validate [path] [--strict] [--json]   Check SKILL.md files (exit 1 on errors)
   kitwarden scopes   [--project <dir>] [--json]   Where skills are loaded from
@@ -37,11 +53,11 @@ Options:
   -p, --project <dir>   Project to inspect (default: current directory)
       --json            Machine-readable output
       --strict          validate: also fail on warnings and show portability notes
+      --port <n>        Web UI port (default: a free port)
+      --no-open         Do not open the browser
 
 validate with no path checks every skill Claude Code would load here.
-validate <path> checks one skill folder, or every skill folder inside <path>.
-
-Coming soon: the web UI (\`npx kitwarden\`).`;
+validate <path> checks one skill folder, or every skill folder inside <path>.`;
 
 /** Runs the CLI and returns the process exit code. */
 export async function run(argv: string[], ctx: RunContext): Promise<number> {
@@ -50,12 +66,15 @@ export async function run(argv: string[], ctx: RunContext): Promise<number> {
     parsed = parseArgs({
       args: argv,
       allowPositionals: true,
+      allowNegative: true,
       options: {
         help: { type: 'boolean', short: 'h' },
         version: { type: 'boolean', short: 'v' },
         json: { type: 'boolean' },
         strict: { type: 'boolean' },
         project: { type: 'string', short: 'p' },
+        port: { type: 'string' },
+        open: { type: 'boolean', default: true },
       },
     });
   } catch (error) {
@@ -70,7 +89,7 @@ export async function run(argv: string[], ctx: RunContext): Promise<number> {
     ctx.out(pkg.version);
     return 0;
   }
-  if (values.help || command === undefined || command === 'help') {
+  if (values.help || command === 'help') {
     ctx.out(HELP);
     return 0;
   }
@@ -78,7 +97,24 @@ export async function run(argv: string[], ctx: RunContext): Promise<number> {
   const project = normalizeSeparators(values.project ?? ctx.cwd);
   const json = values.json ?? false;
 
-  switch (command) {
+  switch (command ?? 'ui') {
+    case 'ui': {
+      if (!ctx.startUi) {
+        ctx.err('The web UI is not available in this build.');
+        return 2;
+      }
+      const port = values.port === undefined ? 0 : Number(values.port);
+      if (!Number.isInteger(port) || port < 0 || port > 65535) {
+        ctx.err(`Invalid --port: ${values.port}`);
+        return 2;
+      }
+      return ctx.startUi({
+        port,
+        open: values.open ?? true,
+        inspect: () => inspectHere(ctx, project),
+        watch: async () => watchRoots(ctx, await inspectHere(ctx, project)),
+      });
+    }
     case 'list':
       return list(ctx, await inspectHere(ctx, project), json);
     case 'scopes':
@@ -97,6 +133,20 @@ function inspectHere(ctx: RunContext, project: string): Promise<Inspection> {
   const adapter = getAdapter('claude-code');
   if (!adapter) throw new Error('claude-code adapter missing');
   return inspect(adapter, { fs: ctx.fs, home: ctx.home, project, platform: ctx.platform });
+}
+
+/** Folders whose changes can alter the result: skill roots and settings folders. */
+function watchRoots(ctx: RunContext, result: Inspection): WatchTarget[] {
+  const targets: WatchTarget[] = result.scopes
+    .flatMap((s) => s.paths)
+    .map((path) => ({ path, recursive: true }));
+  targets.push({ path: joinPath(ctx.home, '.claude'), recursive: false });
+  if (result.project) {
+    // Non-recursive: notice a new .claude folder or settings file without watching node_modules.
+    targets.push({ path: result.project, recursive: false });
+    targets.push({ path: joinPath(result.project, '.claude'), recursive: false });
+  }
+  return targets;
 }
 
 // --- list -------------------------------------------------------------------
