@@ -1,0 +1,7 @@
+my-docs/
+fixtures/
+dist/
+coverage/
+pnpm-lock.yaml
+LICENSE
+.changeset/*.md

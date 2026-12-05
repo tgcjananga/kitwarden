@@ -13,13 +13,46 @@
 
 Claude Code comes first. Support for other agents that use the open [Agent Skills](https://agentskills.io) format (Codex, Cursor, Gemini CLI, Copilot, OpenCode) is planned.
 
-## Planned usage
+## Usage
 
 ```sh
-npx kitwarden            # open the UI for the current project
-npx kitwarden list       # print skills that load here
-npx kitwarden validate   # check SKILL.md files (CI-friendly)
+npx kitwarden list              # skills that load here: active, shadowed, off, invalid
+npx kitwarden validate          # check every skill Claude Code would load (exit 1 on errors)
+npx kitwarden validate <path>   # check one skill folder, or all skills in a folder (CI-friendly)
+npx kitwarden scopes            # where skills are loaded from, in precedence order
 ```
+
+Add `--json` for machine-readable output, `--project <dir>` to inspect another
+project, and `--strict` to `validate` to also fail on warnings and show
+portability notes (claude.ai, the Claude API, the open standard).
+
+Coming next: `npx kitwarden` with no command opens a web UI.
+
+Not covered yet: plugin skills, bundled skills, nested `.claude/skills` in
+subdirectories, `--add-dir` directories and legacy `.claude/commands/`.
+
+## Development
+
+Requires Node.js 22.18+ and pnpm (enable it with `corepack enable pnpm`).
+
+```sh
+pnpm install
+pnpm check                      # lint, format, typecheck, test, build
+pnpm --filter kitwarden dev scopes   # run the CLI from source
+```
+
+Repository layout:
+
+| Path                 | What it is                                                      |
+| -------------------- | --------------------------------------------------------------- |
+| `apps/cli`           | The published `kitwarden` package (CLI, later the local server) |
+| `packages/core`      | Host-agnostic logic: parsing, resolution, lint rules            |
+| `packages/core-node` | Node file system adapter                                        |
+| `packages/adapters`  | Per-agent definitions (Claude Code first)                       |
+| `packages/api`       | `HostClient` contract shared by every host                      |
+| `packages/ui`        | React UI (coming in MVP 0.1)                                    |
+| `fixtures`           | Sanitized example config trees for tests                        |
+| `docs`               | Architecture decision records                                   |
 
 ## License
 

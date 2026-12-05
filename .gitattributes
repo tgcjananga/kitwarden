@@ -3,3 +3,6 @@
 *.jpg binary
 *.ico binary
 *.zip binary
+
+# Keep Windows line endings in this test fixture
+fixtures/**/crlf-skill/SKILL.md -text
