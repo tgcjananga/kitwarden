@@ -1,0 +1,198 @@
+/*
+ * kitwarden design tokens — "Warden tri-tone"
+ *
+ * Three blues on white, each with one job:
+ *   navy  → text, structure, Personal scope
+ *   azure → actions, selection, Project scope
+ *   cyan  → highlights, claude.ai sync scope
+ *
+ * Components use semantic tokens only (bg-surface, text-fg, bg-brand …),
+ * never raw hex. Light and dark values are switched by the `.dark` class.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+
+  /* Tri-tone signature */
+  --tri-1: #0a2148;
+  --tri-2: #1f6feb;
+  --tri-3: #22c3e6;
+
+  /* Surfaces */
+  --bg: #f4f8ff;
+  --surface: #ffffff;
+  --surface-sunken: #eaf1fc;
+  --surface-hover: #f7faff;
+  --line: #d6e2f5;
+  --line-strong: #b8cceb;
+
+  /* Text */
+  --fg: #0a2148;
+  --fg-muted: #4a5d80;
+  --fg-subtle: #6b7e9f;
+
+  /* Brand */
+  --brand: #1f6feb;
+  --brand-hover: #1a5fd0;
+  --brand-fg: #ffffff;
+  --brand-soft: #e3eeff;
+  --accent: #0e7490;
+  --accent-soft: #dff6fb;
+
+  /* Scopes (one tri-tone colour each) */
+  --scope-project: #1f6feb;
+  --scope-personal: #0a2148;
+  --scope-synced: #0e7490;
+  --scope-other: #6b7e9f;
+
+  /* Status tones */
+  --success-bg: #e7f8ef;
+  --success-fg: #0f6b3e;
+  --success-line: #b5e5cb;
+  --warning-bg: #fff5e0;
+  --warning-fg: #8a5300;
+  --warning-line: #f5d9a0;
+  --danger-bg: #fdecee;
+  --danger-fg: #b4232f;
+  --danger-line: #f5c0c6;
+  --neutral-bg: #eef2f8;
+  --neutral-fg: #4a5d80;
+  --neutral-line: #d6e2f5;
+
+  /* Code block */
+  --code-bg: #0a2148;
+  --code-fg: #eaf2ff;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --tri-1: #c9daff;
+  --tri-2: #4c8dff;
+  --tri-3: #38cfea;
+
+  --bg: #061127;
+  --surface: #0c1b36;
+  --surface-sunken: #091630;
+  --surface-hover: #10223f;
+  --line: #1b2d50;
+  --line-strong: #2a4270;
+
+  --fg: #eaf2ff;
+  --fg-muted: #a3b5d6;
+  --fg-subtle: #7f93b8;
+
+  --brand: #4c8dff;
+  --brand-hover: #6aa1ff;
+  --brand-fg: #04122b;
+  --brand-soft: rgb(76 141 255 / 0.14);
+  --accent: #4fd1ea;
+  --accent-soft: rgb(56 207 234 / 0.12);
+
+  --scope-project: #5b9bff;
+  --scope-personal: #c9daff;
+  --scope-synced: #4fd1ea;
+  --scope-other: #7f93b8;
+
+  --success-bg: rgb(34 197 94 / 0.12);
+  --success-fg: #74e3a9;
+  --success-line: rgb(34 197 94 / 0.3);
+  --warning-bg: rgb(245 158 11 / 0.12);
+  --warning-fg: #fcd27a;
+  --warning-line: rgb(245 158 11 / 0.3);
+  --danger-bg: rgb(244 63 94 / 0.12);
+  --danger-fg: #fda4b4;
+  --danger-line: rgb(244 63 94 / 0.3);
+  --neutral-bg: rgb(148 163 184 / 0.12);
+  --neutral-fg: #a9b8d6;
+  --neutral-line: rgb(148 163 184 / 0.25);
+
+  --code-bg: #030b1c;
+  --code-fg: #eaf2ff;
+}
+
+@theme inline {
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-tri-1: var(--tri-1);
+  --color-tri-2: var(--tri-2);
+  --color-tri-3: var(--tri-3);
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-hover: var(--surface-hover);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-fg: var(--brand-fg);
+  --color-brand-soft: var(--brand-soft);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+
+  --color-scope-project: var(--scope-project);
+  --color-scope-personal: var(--scope-personal);
+  --color-scope-synced: var(--scope-synced);
+  --color-scope-other: var(--scope-other);
+
+  --color-success-bg: var(--success-bg);
+  --color-success-fg: var(--success-fg);
+  --color-success-line: var(--success-line);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-fg: var(--warning-fg);
+  --color-warning-line: var(--warning-line);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-fg: var(--danger-fg);
+  --color-danger-line: var(--danger-line);
+  --color-neutral-bg: var(--neutral-bg);
+  --color-neutral-fg: var(--neutral-fg);
+  --color-neutral-line: var(--neutral-line);
+
+  --color-code-bg: var(--code-bg);
+  --color-code-fg: var(--code-fg);
+}
+
+/* The tri-tone stripe: navy | azure | cyan. */
+@utility tri-stripe {
+  background-image: linear-gradient(
+    90deg,
+    var(--tri-1) 0 33.333%,
+    var(--tri-2) 33.333% 66.666%,
+    var(--tri-3) 66.666% 100%
+  );
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--brand-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

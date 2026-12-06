@@ -24,7 +24,7 @@ export default tseslint.config(
   },
   {
     // Browser code: the shared UI and the web entry point.
-    files: ['packages/ui/src/**/*.{ts,tsx}', 'apps/cli/web/**/*.{ts,tsx}'],
+    files: ['packages/ui/src/**/*.{ts,tsx}', 'apps/cli/web/**/*.{ts,tsx,js}'],
     languageOptions: {
       globals: { ...globals.browser },
     },

@@ -1,17 +1,12 @@
 @import 'tailwindcss';
+@import '@kitwarden/ui/theme.css';
+
+/* Self-hosted fonts (the page's CSP blocks external font servers). */
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/600.css';
 
 /* Components live in the shared UI package, outside this Vite root. */
 @source '../../../packages/ui/src';
-
-:root {
-  color-scheme: light dark;
-  font-family:
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    'Helvetica Neue',
-    Arial,
-    sans-serif;
-}
