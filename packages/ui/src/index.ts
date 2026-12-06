@@ -1,7 +1,9 @@
 /**
  * React UI shared by every host (web, VS Code webview, desktop).
- *
- * Placeholder: React, Vite, Tailwind and shadcn/ui are added in MVP 0.1.
  * Rule: components talk only to `HostClient` from `@kitwarden/api`.
+ * Styles: import `@kitwarden/ui/theme.css` once in the host.
  */
-export type { HostClient } from '@kitwarden/api';
+export { App } from './App.tsx';
+export { Logo, LogoMark } from './components/brand/Logo.tsx';
+export { useTheme, type ThemePreference } from './hooks/useTheme.ts';
+export type { HostClient, HostEvent, HostEventListener } from '@kitwarden/api';

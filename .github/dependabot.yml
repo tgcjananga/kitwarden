@@ -8,6 +8,13 @@ updates:
       dev-tooling:
         dependency-type: development
     open-pull-requests-limit: 5
+    ignore:
+      # typescript-eslint supports TypeScript < 6.1; upgrade together manually.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      # Types must match the oldest supported Node.js (22), not the newest.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /
