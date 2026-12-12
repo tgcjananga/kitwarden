@@ -17,6 +17,8 @@ export interface ServeOptions {
   /** Directories to watch for changes (skill folders, settings folders). */
   watch: () => Promise<WatchTarget[]>;
   log: (line: string) => void;
+  /** Stops the server when aborted (besides Ctrl+C), e.g. from tests or another host. */
+  signal?: AbortSignal;
 }
 
 /** Starts the local UI server. Resolves when the server is shut down (Ctrl+C). */
@@ -25,14 +27,19 @@ export async function startUiServer(options: ServeOptions): Promise<number> {
   let port = options.port;
 
   const listeners = new Set<() => void>();
+  let stopped = false;
   let stopWatching = watchPaths(await options.watch(), notify);
   function notify() {
     for (const l of listeners) l();
     // Re-scan watch roots: a .claude folder may have been created or removed.
-    void options.watch().then((paths) => {
-      stopWatching();
-      stopWatching = watchPaths(paths, notify);
-    });
+    options.watch().then(
+      (paths) => {
+        if (stopped) return; // Watchers opened after shutdown would keep the process alive.
+        stopWatching();
+        stopWatching = watchPaths(paths, notify);
+      },
+      () => undefined, // Keep the current watchers; the next change retries.
+    );
   }
 
   const app = createApp({
@@ -61,12 +68,20 @@ export async function startUiServer(options: ServeOptions): Promise<number> {
 
   return new Promise((resolve) => {
     const stop = () => {
+      if (stopped) return;
+      stopped = true;
+      process.off('SIGINT', stop);
+      process.off('SIGTERM', stop);
       stopWatching();
       server.close();
+      // close() waits for open connections, and the live-update stream never ends by itself.
+      if ('closeAllConnections' in server) server.closeAllConnections();
       resolve(0);
     };
     process.once('SIGINT', stop);
     process.once('SIGTERM', stop);
+    if (options.signal?.aborted) stop();
+    else options.signal?.addEventListener('abort', stop, { once: true });
   });
 }
 
