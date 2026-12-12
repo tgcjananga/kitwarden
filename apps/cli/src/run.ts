@@ -16,6 +16,7 @@ import {
   type SkillRecord,
 } from '@kitwarden/core';
 import pkg from '../package.json' with { type: 'json' };
+import type { WatchTarget } from './server/watch.ts';
 
 export interface RunContext {
   fs: FsAdapter;
@@ -34,11 +35,6 @@ export interface UiOptions {
   inspect: () => Promise<Inspection>;
   /** Directories that hold skills or settings, to watch for changes. */
   watch: () => Promise<WatchTarget[]>;
-}
-
-export interface WatchTarget {
-  path: string;
-  recursive: boolean;
 }
 
 const HELP = `kitwarden ${pkg.version}
