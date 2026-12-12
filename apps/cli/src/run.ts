@@ -287,7 +287,7 @@ async function validatePath(
 
   const items: ValidatedSkill[] = [];
   for (const folder of folders.sort()) {
-    const folderName = folder.slice(folder.lastIndexOf('/') + 1);
+    const folderName = baseName(folder);
     const file = joinPath(folder, 'SKILL.md');
     const parsed = parseSkill(await ctx.fs.readText(file), folderName);
     items.push({

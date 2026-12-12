@@ -3,7 +3,7 @@ import type { FsAdapter } from './fs-adapter.ts';
 import { lintSkill } from './lint.ts';
 import { collisionKey, invalidFolderNameReason, isReservedName } from './names.ts';
 import { parseSkill } from './parse-skill.ts';
-import { joinPath, parentDir, resolvePathTemplate, type PathContext } from './paths.ts';
+import { baseName, joinPath, parentDir, resolvePathTemplate, type PathContext } from './paths.ts';
 import { LIMITS } from './fields.ts';
 import type { AgentAdapter, ScopeDefinition, ScopeKind } from './types.ts';
 
@@ -192,7 +192,7 @@ async function readSkill(
   root: string,
   notes: Diagnostic[],
 ): Promise<SkillRecord | null> {
-  const folderName = folder.slice(folder.lastIndexOf('/') + 1);
+  const folderName = baseName(folder);
   const file = joinPath(folder, 'SKILL.md');
 
   if (await fs.exists(joinPath(folder, '.claude-plugin', 'plugin.json'))) {
