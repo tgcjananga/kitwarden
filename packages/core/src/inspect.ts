@@ -144,6 +144,24 @@ export async function inspect(adapter: AgentAdapter, options: InspectOptions): P
   };
 }
 
+export interface InspectionSummary {
+  /** Skills per status. */
+  byStatus: Record<SkillStatus, number>;
+  /** Estimated tokens the listed skills add to every turn. */
+  tokens: number;
+}
+
+/** Totals shown by the CLI `list` command and the UI header. */
+export function summarize(result: Inspection): InspectionSummary {
+  const byStatus: Record<SkillStatus, number> = { active: 0, shadowed: 0, off: 0, invalid: 0 };
+  let tokens = 0;
+  for (const skill of result.skills) {
+    byStatus[skill.status]++;
+    tokens += skill.context.estimatedTokens;
+  }
+  return { byStatus, tokens };
+}
+
 async function scopeRoots(
   scope: ScopeDefinition,
   ctx: PathContext & { fs: FsAdapter },

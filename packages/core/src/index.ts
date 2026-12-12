@@ -39,8 +39,10 @@ export { parseSkill, type ParsedSkill } from './parse-skill.ts';
 export { lintSkill } from './lint.ts';
 export {
   inspect,
+  summarize,
   type InspectOptions,
   type Inspection,
+  type InspectionSummary,
   type ScopeReport,
   type SkillContext,
   type SkillOverride,

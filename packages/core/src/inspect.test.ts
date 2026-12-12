@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inspect } from './inspect.ts';
+import { inspect, summarize } from './inspect.ts';
 import { MemoryFsAdapter } from './memory-fs.ts';
 import type { AgentAdapter } from './types.ts';
 
@@ -126,6 +126,20 @@ describe('inspect', () => {
       exists: true,
       skillCount: 0,
     });
+  });
+
+  it('summarizes skills per status and the listing tokens', async () => {
+    const { result } = await run({
+      [`${H}/.claude/skills/deploy/SKILL.md`]: skill('deploy'),
+      [`${P}/.claude/skills/deploy/SKILL.md`]: skill('deploy'),
+      [`${P}/.claude/skills/notes/SKILL.md`]: skill('notes'),
+    });
+    const listed = result.skills.reduce((sum, s) => sum + s.context.estimatedTokens, 0);
+    expect(summarize(result)).toEqual({
+      byStatus: { active: 2, shadowed: 1, off: 0, invalid: 0 },
+      tokens: listed,
+    });
+    expect(listed).toBeGreaterThan(0);
   });
 
   it('only scans the project dir when there is no git root', async () => {

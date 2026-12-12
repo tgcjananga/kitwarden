@@ -9,6 +9,7 @@ import {
   parentDir,
   parseSkill,
   resolvePath,
+  summarize,
   type Diagnostic,
   type FsAdapter,
   type Inspection,
@@ -165,16 +166,15 @@ function list(ctx: RunContext, result: Inspection, json: boolean): number {
   const rows = result.skills.map((s) => [s.status, s.invokeAs, s.scope.label, detail(s, result)]);
   table(ctx, ['STATUS', 'NAME', 'SCOPE', 'DETAIL'], rows);
 
-  const count = (status: string) => result.skills.filter((s) => s.status === status).length;
-  const tokens = result.skills.reduce((sum, s) => sum + s.context.estimatedTokens, 0);
+  const { byStatus, tokens } = summarize(result);
   const problems = result.skills.reduce(
     (sum, s) => sum + s.diagnostics.filter((d) => d.severity === 'error').length,
     0,
   );
   ctx.out('');
   ctx.out(
-    `${result.skills.length} skills · ${count('active')} active · ${count('shadowed')} shadowed · ` +
-      `${count('off')} off · ${count('invalid')} invalid · ~${tokens} tokens per turn in the skill listing`,
+    `${result.skills.length} skills · ${byStatus.active} active · ${byStatus.shadowed} shadowed · ` +
+      `${byStatus.off} off · ${byStatus.invalid} invalid · ~${tokens} tokens per turn in the skill listing`,
   );
   if (problems > 0) ctx.out(`${problems} error(s). Run \`kitwarden validate\` for details.`);
   for (const note of result.notes) ctx.out(`note: ${note.message}`);

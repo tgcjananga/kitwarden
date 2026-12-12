@@ -1,4 +1,4 @@
-import type { Inspection } from '@kitwarden/core';
+import { summarize, type Inspection } from '@kitwarden/core';
 import { FolderGit2, Monitor, Moon, RefreshCw, Sun } from 'lucide-react';
 import type { Ref } from 'react';
 import type { ThemePreference } from '../../hooks/useTheme.ts';
@@ -40,8 +40,7 @@ export function AppHeader({
   live,
   onRefresh,
 }: Props) {
-  const count = (status: string) => data.skills.filter((s) => s.status === status).length;
-  const tokens = data.skills.reduce((sum, s) => sum + s.context.estimatedTokens, 0);
+  const { byStatus, tokens } = summarize(data);
 
   return (
     <header className="bg-surface">
@@ -61,13 +60,13 @@ export function AppHeader({
 
         <div className="flex items-center gap-4" aria-label="Summary">
           <Stat value={data.skills.length} label="skills" />
-          <Stat value={count('active')} label="active" className="text-success-fg" />
-          {count('shadowed') > 0 && (
-            <Stat value={count('shadowed')} label="shadowed" className="text-warning-fg" />
+          <Stat value={byStatus.active} label="active" className="text-success-fg" />
+          {byStatus.shadowed > 0 && (
+            <Stat value={byStatus.shadowed} label="shadowed" className="text-warning-fg" />
           )}
-          {count('off') > 0 && <Stat value={count('off')} label="off" />}
-          {count('invalid') > 0 && (
-            <Stat value={count('invalid')} label="not loaded" className="text-danger-fg" />
+          {byStatus.off > 0 && <Stat value={byStatus.off} label="off" />}
+          {byStatus.invalid > 0 && (
+            <Stat value={byStatus.invalid} label="not loaded" className="text-danger-fg" />
           )}
           <div
             className="rounded-lg bg-brand-soft px-2.5 py-1"
