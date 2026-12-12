@@ -31,6 +31,7 @@
   "scripts": {
     "build": "tsdown && vite build",
     "dev": "tsx src/cli.ts",
+    "test:e2e": "playwright test",
     "typecheck": "tsc -p tsconfig.json && tsc -p web/tsconfig.json"
   },
   "devDependencies": {
@@ -41,6 +42,7 @@
     "@kitwarden/core": "workspace:*",
     "@kitwarden/core-node": "workspace:*",
     "@kitwarden/ui": "workspace:*",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
