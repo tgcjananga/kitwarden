@@ -50,6 +50,24 @@ export function joinPath(...parts: string[]): string {
     .replace(/^\/\//, '/');
 }
 
+/**
+ * Make `path` absolute against `base` (itself absolute) and remove `.` and
+ * `..` segments. Pure string work, so it behaves the same on every host.
+ */
+export function resolvePath(base: string, path: string): string {
+  const p = normalizeSeparators(path);
+  const absolute = p.startsWith('/') || /^[A-Za-z]:\//.test(p);
+  const full = absolute ? p : `${trimTrailingSlash(base)}/${p}`;
+  const drive = /^[A-Za-z]:/.exec(full)?.[0] ?? '';
+  const parts: string[] = [];
+  for (const segment of full.slice(drive.length).split('/')) {
+    if (segment === '' || segment === '.') continue;
+    if (segment === '..') parts.pop();
+    else parts.push(segment);
+  }
+  return `${drive}/${parts.join('/')}`;
+}
+
 /** Parent directory, or `null` at a filesystem root. */
 export function parentDir(path: string): string | null {
   const p = trimTrailingSlash(path);

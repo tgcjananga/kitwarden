@@ -5,8 +5,8 @@ import {
   inspect,
   joinPath,
   lintSkill,
-  normalizeSeparators,
   parseSkill,
+  resolvePath,
   type Diagnostic,
   type FsAdapter,
   type Inspection,
@@ -94,7 +94,7 @@ export async function run(argv: string[], ctx: RunContext): Promise<number> {
     return 0;
   }
 
-  const project = normalizeSeparators(values.project ?? ctx.cwd);
+  const project = resolvePath(ctx.cwd, values.project ?? '.');
   const json = values.json ?? false;
 
   switch (command ?? 'ui') {
@@ -122,7 +122,7 @@ export async function run(argv: string[], ctx: RunContext): Promise<number> {
     case 'validate':
       return target === undefined
         ? validateInspection(ctx, await inspectHere(ctx, project), values.strict ?? false, json)
-        : validatePath(ctx, normalizeSeparators(target), values.strict ?? false, json);
+        : validatePath(ctx, resolvePath(ctx.cwd, target), values.strict ?? false, json);
     default:
       ctx.err(`Unknown command: ${command}\n\n${HELP}`);
       return 2;

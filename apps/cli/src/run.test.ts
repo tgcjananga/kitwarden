@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import type { Inspection } from '@kitwarden/core';
+import { MemoryFsAdapter, type Inspection } from '@kitwarden/core';
 import { NodeFsAdapter } from '@kitwarden/core-node';
 import { describe, expect, it } from 'vitest';
 import { run, type RunContext } from './run.ts';
@@ -109,6 +109,19 @@ describe('kitwarden list (fixture: basic)', () => {
     expect(result.notes.map((n) => n.code)).toEqual(['skills-dir-plugin']);
   });
 
+  it('resolves a relative --project and walks up to the git root', async () => {
+    const fs = new MemoryFsAdapter({
+      '/repo/.git/': '',
+      '/repo/sub/': '',
+      '/repo/.claude/skills/root-skill/SKILL.md': '---\ndescription: At the repo root\n---\n',
+    });
+    const { ctx, text } = makeContext({ fs, home: '/home/me', cwd: '/repo' });
+    expect(await run(['list', '--project', 'sub', '--json'], ctx)).toBe(0);
+    const result = JSON.parse(text()) as Inspection;
+    expect(result.project).toBe('/repo/sub');
+    expect(result.skills.map((s) => `${s.scope.kind}:${s.name}`)).toEqual(['project:root-skill']);
+  });
+
   it('prints a readable table', async () => {
     const { ctx, text } = makeContext();
     expect(await run(['list'], ctx)).toBe(0);
@@ -137,6 +150,13 @@ describe('kitwarden validate', () => {
     const path = `${BASIC}home/.claude/skills/typo-field`;
     expect(await run(['validate', path], ctx)).toBe(0);
     expect(await run(['validate', path, '--strict'], ctx)).toBe(1);
+  });
+
+  it('uses the real folder name for `validate .`', async () => {
+    const { ctx, text } = makeContext({ cwd: `${BASIC}home/.claude/skills/deploy` });
+    await run(['validate', '.', '--strict', '--json'], ctx);
+    expect(text()).toContain(`"file": "${BASIC}home/.claude/skills/deploy/SKILL.md"`);
+    expect(text()).not.toContain('name-folder-mismatch');
   });
 
   it('reports a missing path', async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { baseName, joinPath, parentDir, resolvePathTemplate } from './paths.ts';
+import { baseName, joinPath, parentDir, resolvePath, resolvePathTemplate } from './paths.ts';
 
 describe('resolvePathTemplate', () => {
   it('expands home and project', () => {
@@ -45,5 +45,20 @@ describe('path helpers', () => {
 
   it('returns the base name', () => {
     expect(baseName('/a/b/my-skill/')).toBe('my-skill');
+  });
+});
+
+describe('resolvePath', () => {
+  it('resolves relative paths against the base', () => {
+    expect(resolvePath('/repo', 'sub')).toBe('/repo/sub');
+    expect(resolvePath('/repo/sub/', '.')).toBe('/repo/sub');
+    expect(resolvePath('/repo/sub', '../other/./x')).toBe('/repo/other/x');
+    expect(resolvePath('/', '..')).toBe('/');
+  });
+
+  it('keeps absolute paths, removing dot segments', () => {
+    expect(resolvePath('/repo', '/etc/a/../b')).toBe('/etc/b');
+    expect(resolvePath('C:/work', 'D:\\other\\.\\x')).toBe('D:/other/x');
+    expect(resolvePath('C:\\work\\', 'app')).toBe('C:/work/app');
   });
 });

@@ -14,6 +14,7 @@ export {
   joinPath,
   normalizeSeparators,
   parentDir,
+  resolvePath,
   resolvePathTemplate,
   type PathContext,
 } from './paths.ts';
