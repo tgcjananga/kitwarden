@@ -19,12 +19,18 @@ export function App({ client }: { client: HostClient }) {
   const [query, setQuery] = useState('');
   const [theme, setTheme] = useTheme();
   const searchRef = useRef<HTMLInputElement>(null);
+  const latestRequest = useRef(0);
 
   const load = useCallback(async () => {
+    // Quick edits start overlapping requests: only the newest may update the page.
+    const request = ++latestRequest.current;
     try {
-      setData(await client.inspect());
+      const result = await client.inspect();
+      if (request !== latestRequest.current) return;
+      setData(result);
       setError(null);
     } catch (e) {
+      if (request !== latestRequest.current) return;
       setError((e as Error).message);
     }
   }, [client]);
