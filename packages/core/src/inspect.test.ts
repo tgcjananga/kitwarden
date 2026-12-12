@@ -110,6 +110,24 @@ describe('inspect', () => {
     expect(result.skills.some((s) => s.name === 'outside')).toBe(false);
   });
 
+  it('reads a folder once when the project is the home folder', async () => {
+    const { result } = await run(
+      {
+        [`${H}/.claude/skills/deploy/SKILL.md`]: skill('deploy'),
+        [`${H}/.claude/skills/synced/bucket-0000/notes/SKILL.md`]: skill('notes'),
+      },
+      H,
+    );
+    expect(result.skills.map((s) => [s.scope.kind, s.name, s.status])).toEqual([
+      ['personal', 'deploy', 'active'],
+      ['synced', 'notes', 'active'],
+    ]);
+    expect(result.scopes.find((s) => s.kind === 'project')).toMatchObject({
+      exists: true,
+      skillCount: 0,
+    });
+  });
+
   it('only scans the project dir when there is no git root', async () => {
     const { result } = await run({
       '/work/repo/.claude/skills/parent/SKILL.md': skill('parent'),

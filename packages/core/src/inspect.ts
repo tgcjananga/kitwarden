@@ -96,6 +96,8 @@ export async function inspect(adapter: AgentAdapter, options: InspectOptions): P
   const notes: Diagnostic[] = [];
   const scopes: ScopeReport[] = [];
   const found: Array<SkillRecord & { precedence: number }> = [];
+  // A folder can belong to two scopes (project = home folder): read it only for the first.
+  const scanned = new Set<string>();
 
   for (const [scopeIndex, scope] of adapter.scopes.entries()) {
     const roots = await scopeRoots(scope, options);
@@ -111,6 +113,8 @@ export async function inspect(adapter: AgentAdapter, options: InspectOptions): P
     for (const [rootIndex, root] of roots.entries()) {
       if (!(await fs.exists(root))) continue;
       report.exists = true;
+      if (scanned.has(root)) continue;
+      scanned.add(root);
 
       const dirs = scope.layout === 'bucketed' ? await subdirs(fs, root, scope) : [root];
       for (const dir of dirs) {
