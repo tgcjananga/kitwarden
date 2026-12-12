@@ -86,9 +86,10 @@ export function createApp(options: AppOptions): Hono {
     if (options.webDir === null) {
       return c.text('The kitwarden web UI is not built. Run `pnpm build` first.', 500);
     }
+    // Page routes fall back to the app; a missing file (has an extension) is a 404.
     const file =
       (await readStatic(options.webDir, c.req.path)) ??
-      (await readStatic(options.webDir, '/index.html'));
+      (extname(c.req.path) === '' ? await readStatic(options.webDir, '/index.html') : null);
     if (!file) return c.text('Not found', 404);
 
     c.header('Content-Type', file.type);

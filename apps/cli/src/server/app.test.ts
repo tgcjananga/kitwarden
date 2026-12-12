@@ -89,6 +89,11 @@ describe('static files', () => {
     expect(res.headers.get('content-type')).toContain('text/javascript');
   });
 
+  it('falls back to index.html for page routes, but not for missing files', async () => {
+    expect(await (await get('/some/page', HOST)).text()).toContain('kitwarden');
+    expect((await get('/assets/missing.js', HOST)).status).toBe(404);
+  });
+
   it('never serves files outside the web directory', async () => {
     const res = await get('/..%2f..%2fetc%2fpasswd', HOST);
     expect(await res.text()).not.toContain('root:');
