@@ -7,5 +7,5 @@ export default defineConfig({
   target: 'node22',
   clean: true,
   // Workspace packages are private, so bundle them into the published CLI.
-  noExternal: [/^@kitwarden\//],
+  deps: { alwaysBundle: [/^@kitwarden\//] },
 });
