@@ -159,6 +159,19 @@ describe('kitwarden validate', () => {
     expect(text()).not.toContain('name-folder-mismatch');
   });
 
+  it('accepts a SKILL.md file path', async () => {
+    const { ctx, text } = makeContext();
+    const file = `${BASIC}home/.claude/skills/pdf-tools/SKILL.md`;
+    expect(await run(['validate', file], ctx)).toBe(0);
+    expect(text()).toContain('1 skills checked · 0 errors');
+  });
+
+  it('rejects a file that is not SKILL.md', async () => {
+    const { ctx, err } = makeContext();
+    expect(await run(['validate', `${BASIC}README.md`], ctx)).toBe(2);
+    expect(err[0]).toContain('Not a skill folder or SKILL.md file');
+  });
+
   it('reports a missing path', async () => {
     const { ctx, err } = makeContext();
     expect(await run(['validate', '/does/not/exist'], ctx)).toBe(2);

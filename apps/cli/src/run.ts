@@ -1,10 +1,12 @@
 import { parseArgs } from 'node:util';
 import { getAdapter } from '@kitwarden/adapters';
 import {
+  baseName,
   countBySeverity,
   inspect,
   joinPath,
   lintSkill,
+  parentDir,
   parseSkill,
   resolvePath,
   type Diagnostic,
@@ -254,11 +256,21 @@ async function validatePath(
   strict: boolean,
   json: boolean,
 ): Promise<number> {
+  // `validate my-skill/SKILL.md` means the skill folder.
+  if (baseName(path) === 'SKILL.md') path = parentDir(path) ?? path;
+
   const folders: string[] = [];
   if (await ctx.fs.exists(joinPath(path, 'SKILL.md'))) {
     folders.push(path);
   } else if (await ctx.fs.exists(path)) {
-    for (const entry of await ctx.fs.readDir(path)) {
+    let entries;
+    try {
+      entries = await ctx.fs.readDir(path);
+    } catch {
+      ctx.err(`Not a skill folder or SKILL.md file: ${path}`);
+      return 2;
+    }
+    for (const entry of entries) {
       if (entry.kind === 'file' || entry.name.startsWith('.')) continue;
       const folder = joinPath(path, entry.name);
       if (await ctx.fs.exists(joinPath(folder, 'SKILL.md'))) folders.push(folder);
